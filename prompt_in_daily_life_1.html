@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Prompt In Daily Life</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a28;
+    --border: #2a2a3d;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --gold: #f6c90e;
+    --text: #e8e8f0;
+    --muted: #7a7a9a;
+    --glow: rgba(108,99,255,0.18);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem;
+    height: 64px;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  nav { display: flex; gap: 1.5rem; align-items: center; }
+  nav a {
+    color: var(--muted); text-decoration: none; font-size: 0.9rem;
+    font-weight: 500; transition: color .2s;
+  }
+  nav a:hover { color: var(--text); }
+  .btn-login {
+    background: var(--accent); color: #fff;
+    border: none; padding: 0.45rem 1.2rem;
+    border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; transition: background .2s, transform .15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-login:hover { background: #574ef0; transform: translateY(-1px); }
+
+  /* ── MODAL LOGIN ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 999;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    width: 100%; max-width: 400px;
+    position: relative;
+    box-shadow: 0 0 60px rgba(108,99,255,0.25);
+    animation: popIn .25s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.93) translateY(20px); opacity: 0; }
+    to   { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem; margin-bottom: 0.3rem;
+  }
+  .modal p { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.5rem; }
+  .modal label { font-size: 0.82rem; color: var(--muted); display: block; margin-bottom: 0.3rem; }
+  .modal input {
+    width: 100%; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 0.7rem 1rem; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+    margin-bottom: 1rem; outline: none; transition: border .2s;
+  }
+  .modal input:focus { border-color: var(--accent); }
+  .modal .btn-submit {
+    width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; border: none; padding: 0.8rem;
+    border-radius: 10px; font-size: 1rem; font-weight: 600;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: opacity .2s;
+  }
+  .modal .btn-submit:hover { opacity: 0.88; }
+  .modal-close {
+    position: absolute; top: 1rem; right: 1.2rem;
+    background: none; border: none; color: var(--muted);
+    font-size: 1.4rem; cursor: pointer; line-height: 1;
+  }
+  .modal-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+  .modal-tab {
+    flex: 1; padding: 0.55rem;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: none; color: var(--muted); cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+    transition: all .2s;
+  }
+  .modal-tab.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; z-index: 1;
+    text-align: center; padding: 5rem 2rem 3rem;
+    overflow: hidden;
+  }
+  .hero-glow {
+    position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(108,99,255,0.28) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 60%, var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+  }
+  .hero p {
+    color: var(--muted); font-size: 1.1rem;
+    max-width: 580px; margin: 0 auto 2rem;
+    line-height: 1.6;
+  }
+  .stats { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; }
+  .stat {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 0.9rem 1.5rem; text-align: center;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 900;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* ── SEARCH ── */
+  .search-bar {
+    position: relative; z-index: 1;
+    max-width: 640px; margin: 2rem auto;
+    padding: 0 2rem;
+  }
+  .search-bar input {
+    width: 100%; background: var(--card);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 0.9rem 1.2rem 0.9rem 3rem;
+    color: var(--text); font-size: 1rem;
+    font-family: 'DM Sans', sans-serif; outline: none;
+    transition: border .2s, box-shadow .2s;
+  }
+  .search-bar input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--glow);
+  }
+  .search-bar .search-icon {
+    position: absolute; left: 2.9rem; top: 50%;
+    transform: translateY(-50%); color: var(--muted);
+    pointer-events: none; font-size: 1rem;
+  }
+
+  /* ── CATEGORY TABS ── */
+  .cat-tabs {
+    position: relative; z-index: 1;
+    display: flex; flex-wrap: wrap; gap: 0.6rem;
+    justify-content: center; padding: 0 2rem 2rem;
+    max-width: 900px; margin: 0 auto;
+  }
+  .cat-tab {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 30px; padding: 0.45rem 1.1rem;
+    font-size: 0.82rem; font-weight: 500; cursor: pointer;
+    color: var(--muted); transition: all .2s;
+    white-space: nowrap;
+  }
+  .cat-tab:hover { border-color: var(--accent); color: var(--text); }
+  .cat-tab.active {
+    background: var(--accent); color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 4px 14px rgba(108,99,255,0.35);
+  }
+
+  /* ── MAIN CONTENT ── */
+  main {
+    position: relative; z-index: 1;
+    max-width: 1300px; margin: 0 auto;
+    padding: 0 2rem 4rem;
+  }
+
+  /* ── SECTION ── */
+  .section { display: none; }
+  .section.active { display: block; }
+  .section-header {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 2rem; padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    font-size: 2rem;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 900;
+  }
+  .section-desc { color: var(--muted); font-size: 0.9rem; }
+
+  /* ── SUBCATEGORY ── */
+  .subcategory { margin-bottom: 2.5rem; }
+  .sub-header {
+    font-size: 1rem; font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .sub-header::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* ── PROMPT GRID ── */
+  .prompt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+  .prompt-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1rem 1.1rem;
+    cursor: pointer; transition: all .22s;
+    position: relative; overflow: hidden;
+  }
+  .prompt-card::before {
+    content: ''; position: absolute;
+    inset: 0; opacity: 0; transition: opacity .22s;
+    background: linear-gradient(135deg, var(--glow), transparent);
+  }
+  .prompt-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .prompt-card:hover::before { opacity: 1; }
+  .prompt-num {
+    font-size: 0.7rem; color: var(--muted);
+    font-weight: 600; letter-spacing: 0.06em; margin-bottom: 0.4rem;
+  }
+  .prompt-text {
+    font-size: 0.875rem; line-height: 1.55; color: var(--text);
+  }
+  .copy-btn {
+    position: absolute; top: 0.7rem; right: 0.7rem;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.25rem 0.5rem;
+    font-size: 0.7rem; color: var(--muted); cursor: pointer;
+    opacity: 0; transition: opacity .2s, color .2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .prompt-card:hover .copy-btn { opacity: 1; }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    text-align: center; padding: 2rem;
+    color: var(--muted); font-size: 0.82rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--accent); color: #fff;
+    padding: 0.7rem 1.3rem; border-radius: 10px;
+    font-size: 0.88rem; font-weight: 500;
+    transform: translateY(80px); opacity: 0;
+    transition: all .3s; z-index: 9999;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media(max-width:600px) {
+    nav a { display: none; }
+    .hero h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo">✦ Prompt In Daily Life</div>
+  <nav>
+    <a href="#main">Browse</a>
+    <a href="#about">About</a>
+    <button class="btn-login" onclick="openModal()">Sign In</button>
+  </nav>
+</header>
+
+<!-- ── LOGIN MODAL ── -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2>Welcome Back</h2>
+    <p>Sign in to save your favourite prompts & collections.</p>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchTab('login',this)">Login</button>
+      <button class="modal-tab" onclick="switchTab('signup',this)">Sign Up</button>
+    </div>
+    <div id="login-form">
+      <label>Email</label>
+      <input type="email" placeholder="you@example.com" />
+      <label>Password</label>
+      <input type="password" placeholder="••••••••" />
+      <button class="btn-submit" onclick="handleLogin()">Sign In →</button>
+    </div>
+    <div id="signup-form" style="display:none">
+      <label>Full Name</label>
+      <input type="text" placeholder="Ashwani Kumar" />
+      <label>Email</label>
+      <input type="email" placeholder="you@example.com" />
+      <label>Password</label>
+      <input type="password" placeholder="Create password" />
+      <button class="btn-submit" onclick="handleLogin()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <h1>Prompt In Daily Life</h1>
+  <p>1000+ curated AI prompts across every area of life — from career and health to creativity and learning. Just click, copy, and go.</p>
+  <div class="stats">
+    <div class="stat"><div class="stat-num">1,000+</div><div class="stat-label">Total Prompts</div></div>
+    <div class="stat"><div class="stat-num">10</div><div class="stat-label">Categories</div></div>
+    <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Subcategories</div></div>
+    <div class="stat"><div class="stat-num">Free</div><div class="stat-label">Always</div></div>
+  </div>
+</section>
+
+<!-- ── SEARCH ── -->
+<div class="search-bar">
+  <span class="search-icon">🔍</span>
+  <input type="text" id="searchInput" placeholder="Search any prompt..." oninput="filterPrompts()" />
+</div>
+
+<!-- ── CATEGORY TABS ── -->
+<div class="cat-tabs" id="catTabs">
+  <button class="cat-tab active" onclick="showSection('all',this)">✦ All</button>
+  <button class="cat-tab" onclick="showSection('productivity',this)">⚡ Productivity</button>
+  <button class="cat-tab" onclick="showSection('health',this)">🌿 Health & Wellness</button>
+  <button class="cat-tab" onclick="showSection('career',this)">💼 Career & Work</button>
+  <button class="cat-tab" onclick="showSection('education',this)">📚 Education & Learning</button>
+  <button class="cat-tab" onclick="showSection('creativity',this)">🎨 Creativity & Writing</button>
+  <button class="cat-tab" onclick="showSection('finance',this)">💰 Finance & Money</button>
+  <button class="cat-tab" onclick="showSection('relationships',this)">❤️ Relationships & Social</button>
+  <button class="cat-tab" onclick="showSection('technology',this)">💻 Technology & Coding</button>
+  <button class="cat-tab" onclick="showSection('travel',this)">✈️ Travel & Lifestyle</button>
+  <button class="cat-tab" onclick="showSection('mindset',this)">🧠 Mindset & Growth</button>
+</div>
+
+<!-- ── MAIN ── -->
+<main id="main"></main>
+
+<footer id="about">
+  ✦ Prompt In Daily Life &nbsp;·&nbsp; 1000 AI Prompts for Every Moment &nbsp;·&nbsp; Built with ❤️ for curious minds
+</footer>
+
+<div class="toast" id="toast">✓ Copied to clipboard!</div>
+
+<script>
+// ─────────────────────────────────────────────────
+//  DATA — 10 categories × 5 subcategories × 20 prompts = 1000
+// ─────────────────────────────────────────────────
+const data = {
+  productivity: {
+    icon: '⚡', title: 'Productivity', desc: 'Get more done every day with smarter AI prompts.',
+    subcategories: {
+      'Time Management': [
+        'Create a daily schedule for a work-from-home professional with 3 deep work blocks.',
+        'Help me design a weekly time-blocking template for a student with part-time work.',
+        'Write a morning routine plan that maximises focus and energy for 6 hours.',
+        'How can I use the Pomodoro Technique effectively for long creative projects?',
+        'Suggest 10 ways to reduce time wasted on low-priority tasks each day.',
+        'Generate a priority matrix for my weekly tasks and explain how to use it.',
+        'Write a daily shutdown ritual to mentally separate work and personal time.',
+        'Help me batch similar tasks to reduce context switching during my day.',
+        'Suggest a time audit plan for a week so I can see where my hours go.',
+        'Create an evening planning routine I can do in 10 minutes each night.',
+        'How do I handle unexpected interruptions without losing my productivity flow?',
+        'Give me a time-management strategy for someone who works across 3 time zones.',
+        'Write a weekly review template I can use every Sunday in 20 minutes.',
+        'How can I use AI tools to automate my scheduling and calendar management?',
+        'Suggest a deep-work schedule for a parent with young children at home.',
+        'Create a "not-to-do" list framework to protect my productive hours.',
+        'How can I design my workspace to reduce distractions and improve focus?',
+        'Write 5 time-blocking rules for someone who frequently attends meetings.',
+        'Help me create a time-budget spreadsheet template for productive weeks.',
+        'Give me 10 micro-habits that save at least 30 minutes per day cumulatively.'
+      ],
+      'Task & Goal Setting': [
+        'Help me write SMART goals for the next 90 days in my career.',
+        'Create an OKR framework for a freelancer\'s quarterly business goals.',
+        'Break down my goal of "learn Python" into weekly milestones over 3 months.',
+        'Write a goal-setting template using the "Begin With the End in Mind" method.',
+        'Generate 5 daily tasks I should do to reach my fitness goal in 6 months.',
+        'Create a habit tracker template for 5 core daily habits I want to build.',
+        'How do I set realistic deadlines for complex creative projects?',
+        'Give me a framework for reviewing and adjusting goals every 30 days.',
+        'Write a bucket-list breakdown: 10 big goals turned into 3-month action plans.',
+        'Suggest how to use the "12 Week Year" concept for my freelance business.',
+        'Help me write a personal mission statement in 2–3 sentences.',
+        'Create a vision board script — what questions to ask myself to clarify goals.',
+        'How do I stay accountable to my goals without an accountability partner?',
+        'Design a "goal funnel" from big dreams down to today\'s to-do list.',
+        'Write 5 journaling prompts to clarify what I truly want to achieve this year.',
+        'Generate a "one-page plan" template for a side-project launch.',
+        'How can I use AI to track my daily progress toward long-term goals?',
+        'Write a template for a monthly goals review meeting with myself.',
+        'Help me prioritise 10 competing goals using an impact-effort matrix.',
+        'Create a "goal obituary" — imagine I failed every goal. What went wrong?'
+      ],
+      'Focus & Deep Work': [
+        'Write a focus ritual I can do in 5 minutes before starting deep work.',
+        'What are the best environmental changes to achieve deep focus at home?',
+        'How do I rebuild focus after a vacation or long break from work?',
+        'Suggest 10 browser extensions or tools that block distractions during work.',
+        'Write a 4-week plan to improve my ability to focus for 3+ hours at a time.',
+        'How does the "flow state" work, and how can I enter it more consistently?',
+        'Create a deep-work session template: pre-session, during, and post-session.',
+        'Help me design a distraction log to identify my biggest focus killers.',
+        'What music or sounds help different types of people with deep work?',
+        'Write a 10-minute mindfulness script I can use before starting work.',
+        'How do I deal with mental chatter and intrusive thoughts during focus time?',
+        'Give me 5 strategies to maintain focus when working on boring tasks.',
+        'Write a "focus contract" I can sign with myself each morning.',
+        'How can I train my brain to resist the urge to check social media?',
+        'Suggest a digital detox weekend plan to reset my attention span.',
+        'How do I work deeply when I have a noisy household?',
+        'Create a monthly "deep work review" to track my progress in this skill.',
+        'Write 10 affirmations for someone who struggles to start difficult tasks.',
+        'How does attention residue affect focus, and how can I reduce it?',
+        'Design a "single-tasking" challenge for 7 days with daily prompts.'
+      ],
+      'Automation & Systems': [
+        'Help me design a personal productivity system using Notion or Obsidian.',
+        'What are 10 tasks I should automate first as a solopreneur?',
+        'Write a prompt I can give ChatGPT every Monday to plan my week.',
+        'Help me build a simple CRM using a spreadsheet for client management.',
+        'How do I create templates for my 5 most repetitive work tasks?',
+        'Write an email template library plan — what templates should every pro have?',
+        'How do I use Zapier to connect my task manager to my email automatically?',
+        'Design a content calendar system for someone posting on 3 platforms daily.',
+        'Help me create a checklist for launching any new client project.',
+        'Write a SOPs (Standard Operating Procedures) template for a freelancer.',
+        'How can I use AI to auto-summarise my emails and meeting notes?',
+        'Create a "brain dump" to "organised system" workflow I can follow weekly.',
+        'What productivity automation tools work best for creators in 2025?',
+        'Help me design a filing system for digital documents that never gets messy.',
+        'Write a "end of month" automation checklist for business finances.',
+        'How can I use shortcuts and text expanders to type 50% faster?',
+        'Design a habit system that automatically rewards me for completing goals.',
+        'Write an AI prompt I can use daily to get a personalised to-do list.',
+        'How do I create a weekly report template that writes itself with AI?',
+        'Help me design a "second brain" knowledge management system in 5 steps.'
+      ],
+      'Meeting & Communication': [
+        'Write an agenda template for a 30-minute team status meeting.',
+        'Help me draft a polite but firm email declining an unnecessary meeting.',
+        'Create a one-page meeting summary template I can fill out in 3 minutes.',
+        'How do I run an effective stand-up meeting in under 15 minutes?',
+        'Write 5 polite phrases to redirect a meeting that has gone off-topic.',
+        'Give me a framework for running a productive brainstorming session.',
+        'How do I prepare for a high-stakes presentation in 24 hours?',
+        'Write a follow-up email template for after a client discovery call.',
+        'Help me design a decision-making meeting structure that ends with clarity.',
+        'How do I say "no" to a meeting request without damaging the relationship?',
+        'Write a retrospective meeting template for a project that just ended.',
+        'Give me 10 questions to ask in any meeting to keep it productive.',
+        'How can I use AI to transcribe and summarise my meetings automatically?',
+        'Write a meeting-preparation checklist I can use 30 minutes before any call.',
+        'Create an async communication policy for a remote team of 5 people.',
+        'How do I give constructive feedback in a meeting without creating conflict?',
+        'Write a "pre-mortem" meeting script to identify risks before a project starts.',
+        'Design a "office hours" system so my team minimises interruptions.',
+        'Help me write rules for our team Slack/WhatsApp to reduce noise.',
+        'Write a leadership communication checklist for weekly team updates.'
+      ]
+    }
+  },
+  health: {
+    icon: '🌿', title: 'Health & Wellness', desc: 'Prompts for physical health, mental well-being, nutrition, and self-care.',
+    subcategories: {
+      'Fitness & Exercise': [
+        'Create a beginner 4-week home workout plan with no equipment.',
+        'Design a strength-training program for a 35-year-old working professional.',
+        'Write a morning yoga routine for stress relief in 20 minutes.',
+        'How do I build a sustainable running habit from couch to 5K?',
+        'Create a HIIT workout I can complete in 25 minutes at home.',
+        'What are the best exercises for someone with chronic back pain?',
+        'Write a 12-week progressive overload gym program for muscle gain.',
+        'How do I stay consistent with exercise when I have zero motivation?',
+        'Design a workout split for 3 days a week that hits all muscle groups.',
+        'Write a recovery day routine — what to do on rest days for athletes.',
+        'How can I track my fitness progress effectively without an expensive app?',
+        'Create a desk-exercise routine for office workers who sit for 8 hours.',
+        'What are the best bodyweight exercises for building core strength?',
+        'Write a warm-up and cool-down routine I should do around every workout.',
+        'How do I train for my first 10K race in 10 weeks?',
+        'Give me a 7-day fitness challenge to restart my workout habit.',
+        'How do I exercise effectively while fasting (intermittent fasting)?',
+        'Write a post-pregnancy return-to-fitness plan for new mothers.',
+        'How can I make exercise enjoyable rather than a chore?',
+        'Design a fitness plan for someone who travels frequently for work.'
+      ],
+      'Nutrition & Diet': [
+        'Create a 7-day vegetarian meal plan with complete protein at every meal.',
+        'Write a grocery shopping list for a week of healthy eating under ₹2000.',
+        'How do I calculate my daily calorie and macronutrient needs accurately?',
+        'Design a meal prep plan for a busy professional who cooks only on Sundays.',
+        'What are the best foods to eat for sustained energy throughout the day?',
+        'Write a beginner guide to intermittent fasting — which protocol is right for me?',
+        'How can I reduce sugar intake without feeling deprived?',
+        'Create a healthy breakfast rotation with 14 different options.',
+        'What are the best plant-based protein sources for vegetarians in India?',
+        'Write a guide to reading nutrition labels and spotting hidden sugars.',
+        'How do I build healthy eating habits without obsessing over food?',
+        'Design a high-protein, low-calorie dinner plan for 5 weeknights.',
+        'What are anti-inflammatory foods and how do I add more to my diet?',
+        'Write a hydration plan — how much water should I drink and when?',
+        'How do I eat healthy when I travel or have no control over my food?',
+        'Create a mindful-eating checklist I can use at every meal.',
+        'What supplements are worth taking for a 30-year-old professional?',
+        'Write a healthy snack list for someone working from home who stress eats.',
+        'How do I create a balanced diet while following a tight food budget?',
+        'Design an intuitive eating plan to stop calorie counting for good.'
+      ],
+      'Mental Health': [
+        'Write a journaling template for managing anxiety and worry thoughts.',
+        'What are the best evidence-based strategies for reducing daily stress?',
+        'Create a 10-minute mindfulness morning routine for beginners.',
+        'How do I build emotional resilience during tough life periods?',
+        'Write 10 CBT-based thought-reframing prompts for negative self-talk.',
+        'Design a "mental health day" plan — how to truly rest and recharge.',
+        'What are the signs of burnout and how do I recover from it?',
+        'Write a self-compassion exercise for someone who is their own worst critic.',
+        'How do I break the cycle of overthinking before bed?',
+        'Create a stress-relief toolkit with 10 quick techniques under 5 minutes.',
+        'Write daily affirmations for someone rebuilding their confidence after failure.',
+        'How do I set healthy emotional boundaries with family members?',
+        'Write a gratitude practice that goes beyond "write 3 things you\'re grateful for".',
+        'What are the best breathing exercises for instant calm during panic?',
+        'How do I explain anxiety to a family member who doesn\'t understand it?',
+        'Create a weekly mental health check-in template for self-awareness.',
+        'Write a "trigger log" template to identify and manage emotional triggers.',
+        'How do I build a support network when I feel isolated or alone?',
+        'What are the differences between therapy types — CBT, DBT, ACT — and which suits me?',
+        'Write a self-care plan that fits realistically into a 60-hour work week.'
+      ],
+      'Sleep & Recovery': [
+        'Create a bedtime routine to fall asleep faster and wake up refreshed.',
+        'What are the best evidence-based strategies to improve sleep quality?',
+        'Write a guide to sleep hygiene for someone who uses screens until midnight.',
+        'How do I fix my sleep schedule after weeks of irregular sleep?',
+        'What is the ideal sleep environment — light, temperature, sound, bedding?',
+        'Write a 4-week plan to shift from a night-owl to an early riser.',
+        'How does caffeine affect sleep and when should I have my last cup?',
+        'Create a relaxation script I can use to fall asleep in under 10 minutes.',
+        'What are the best natural sleep supplements and their evidence base?',
+        'How do I manage jet lag when travelling across 5+ time zones?',
+        'Write a sleep journal template to track patterns over a month.',
+        'How does exercise timing affect sleep quality?',
+        'Give me 10 tips for sleeping well in a hot climate without AC.',
+        'What are power nap techniques — best duration and timing in the day?',
+        'Write a "sleep prep" checklist to start 1 hour before bed.',
+        'How do I address sleep problems caused by anxiety and racing thoughts?',
+        'What role does diet play in sleep quality — foods to eat and avoid?',
+        'How do I create a sleep schedule that works around shift work?',
+        'Write a morning light exposure routine to reset my circadian rhythm.',
+        'Design a recovery week plan for after an exhausting period of overwork.'
+      ],
+      'Preventive Health': [
+        'Write a checklist of health screenings I should have in my 30s and 40s.',
+        'How do I build a relationship with a general physician for preventive care?',
+        'Create a posture improvement plan for someone who works at a desk all day.',
+        'What are the most important health metrics I should track each year?',
+        'Write a sun protection and skin health routine for an Indian climate.',
+        'How do I care for my eye health when I stare at screens for 10 hours?',
+        'Create a dental hygiene routine that goes beyond just brushing teeth.',
+        'What vaccines and boosters should adults get after age 25?',
+        'Write a guide to reducing sedentary behaviour throughout the workday.',
+        'How do I manage seasonal allergies naturally and medically?',
+        'What are the early warning signs of diabetes and how do I prevent it?',
+        'Write a bone health plan — calcium, vitamin D, weight-bearing exercise.',
+        'How do I protect my hearing in a noisy work or urban environment?',
+        'Create a digital wellness plan to reduce tech-related health problems.',
+        'What are the best ways to boost immunity through lifestyle changes?',
+        'Write a heart health plan for someone with a family history of heart disease.',
+        'How do I manage cholesterol through diet and lifestyle without medication?',
+        'Create a hair and scalp health routine for someone with hair fall issues.',
+        'Write a skin-care routine for someone in their 30s starting from scratch.',
+        'How do I prepare a home first-aid kit and know when to use it?'
+      ]
+    }
+  },
+  career: {
+    icon: '💼', title: 'Career & Work', desc: 'Advance your career with targeted prompts for job search, interviews, and growth.',
+    subcategories: {
+      'Job Search': [
+        'Write a compelling LinkedIn headline for a mid-level software engineer.',
+        'Help me tailor my resume for a product manager role at a startup.',
+        'Create a cold outreach email to a hiring manager I don\'t know.',
+        'Write 5 versions of a professional summary for different industries.',
+        'How do I find and approach companies that haven\'t advertised a job opening?',
+        'Design a job search tracker spreadsheet template for 50+ applications.',
+        'Write a follow-up email after submitting a job application — what to say.',
+        'How do I explain a 2-year employment gap in an interview honestly?',
+        'Create a networking message for a LinkedIn connection I want to meet.',
+        'What are the best ways to get a referral without knowing insiders at a company?',
+        'Write a resignation letter that is professional and leaves no burned bridges.',
+        'How do I negotiate a job offer — salary, title, and benefits together?',
+        'Create a "dream job" criteria matrix to evaluate every offer I receive.',
+        'Write a 3-month job search plan with specific weekly milestones.',
+        'How do I pivot careers from marketing to UX design with no formal experience?',
+        'Write an "elevator pitch" for myself that I can use at networking events.',
+        'What should my LinkedIn profile have that most candidates miss?',
+        'Create a skill gap analysis plan for a role I want in 12 months.',
+        'Write 10 questions I should ask at the end of every job interview.',
+        'How do I use AI tools to speed up my job search without looking lazy?'
+      ],
+      'Interview Preparation': [
+        'Give me the STAR-method answers for 5 common behavioural interview questions.',
+        'Write a response to "Tell me about yourself" for a product manager role.',
+        'How do I answer "What is your greatest weakness?" convincingly?',
+        'Create a preparation checklist for a technical coding interview.',
+        'Write 10 tough interview questions for a data analyst role and model answers.',
+        'How do I prepare for a case-study interview at a management consultancy?',
+        'Write a mock interview script for a senior leadership position.',
+        'How do I handle a curveball or unexpected question in an interview?',
+        'Create a post-interview self-evaluation template to improve over time.',
+        'Write a thank-you email after a job interview that stands out.',
+        'How do I research a company deeply in 2 hours before an interview?',
+        'Write answers to "Why do you want to leave your current job?" diplomatically.',
+        'How should I dress and present myself for a video interview?',
+        'Create a salary negotiation script for when they ask "What are you expecting?"',
+        'How do I answer panel interview questions when 4 people are asking?',
+        'Write a 30-60-90 day plan I can present at a senior role interview.',
+        'How do I handle a hostile or aggressive interviewer professionally?',
+        'Write 5 questions to ask an interviewer that make me stand out as curious.',
+        'How do I prepare for a portfolio review interview for a design role?',
+        'Create a "story bank" of 20 work experiences I can use in any interview.'
+      ],
+      'Workplace Skills': [
+        'Write a professional email escalating an issue without sounding aggressive.',
+        'How do I give difficult feedback to a peer without ruining the relationship?',
+        'Create a template for a weekly progress report to send to my manager.',
+        'Write a script for asking my manager for a salary raise.',
+        'How do I deal with a difficult colleague who undermines me in meetings?',
+        'Write a template for documenting a workplace conflict professionally.',
+        'How do I manage up — influence my manager effectively without overstepping?',
+        'Create a 30-day plan to build credibility in a new job.',
+        'How do I build visibility and recognition in a remote team?',
+        'Write 10 phrases to use when you need to say "no" at work diplomatically.',
+        'How do I handle workplace gossip and politics without getting involved?',
+        'Write a performance review self-assessment for a software developer.',
+        'How do I build a strong internal network at a new company?',
+        'Create a mentorship request email for someone I admire in my field.',
+        'Write a guide to professional body language and presence in meetings.',
+        'How do I recover professionally after a major mistake at work?',
+        'Write a template for setting expectations with a new team member I manage.',
+        'How do I deal with micromanagement without damaging my relationship with my boss?',
+        'Create a delegation checklist for a team leader assigning tasks.',
+        'Write 5 strategies to get promoted within 18 months at my current company.'
+      ],
+      'Freelancing & Entrepreneurship': [
+        'Write a freelance proposal template for a web development project.',
+        'How do I price my freelance services without underselling myself?',
+        'Create an onboarding checklist for welcoming a new freelance client.',
+        'Write a contract clause template for scope creep on client projects.',
+        'How do I find my first 5 freelance clients with no portfolio?',
+        'Write a cold email pitch for a freelance graphic designer targeting startups.',
+        'How do I create a freelance brand that attracts premium clients?',
+        'Create a client testimonial request script after completing a project.',
+        'How do I handle a client who won\'t pay on time?',
+        'Write a retainer proposal for ongoing client work at a fixed monthly fee.',
+        'How do I raise my freelance rates without losing existing clients?',
+        'Create a weekly business review template for a solo freelancer.',
+        'Write a LinkedIn post announcing my freelance services launch.',
+        'How do I niche down as a freelancer to command higher rates?',
+        'Write a case study template to showcase a successful client project.',
+        'How do I manage feast-and-famine cycles in freelance income?',
+        'Create a service menu and pricing page copy for a freelance copywriter.',
+        'Write 10 passive income ideas that freelancers can build alongside client work.',
+        'How do I handle scope creep professionally with a difficult client?',
+        'Create a 6-month business plan for launching a solopreneur consulting business.'
+      ],
+      'Leadership & Management': [
+        'Write a new manager\'s 90-day plan for building trust with their team.',
+        'How do I give effective performance reviews that actually motivate people?',
+        'Create a team meeting agenda that promotes participation and engagement.',
+        'Write a "culture guide" for a new remote team of 10 people.',
+        'How do I handle an underperforming team member compassionately and professionally?',
+        'Write a delegation framework — what to delegate, how, and when.',
+        'How do I build psychological safety in my team so people speak up?',
+        'Create an onboarding experience plan for a new hire joining my team.',
+        'Write 10 questions I should ask each team member in a 1:1 meeting.',
+        'How do I motivate a team during a difficult company period?',
+        'Write a conflict resolution script for two team members in dispute.',
+        'How do I balance being approachable and being respected as a leader?',
+        'Create a team goals review template for quarterly planning sessions.',
+        'Write a guide to running effective skip-level meetings as a manager.',
+        'How do I identify and develop future leaders within my team?',
+        'Write a recognition and reward system for a team with no budget.',
+        'How do I make difficult decisions when my team is divided?',
+        'Create a team retrospective format that surfaces real issues, not just platitudes.',
+        'Write a vision and values statement for a new team of 8 people.',
+        'How do I manage a team across multiple cultural backgrounds effectively?'
+      ]
+    }
+  },
+  education: {
+    icon: '📚', title: 'Education & Learning', desc: 'Prompts to accelerate learning, study smarter, and master any subject.',
+    subcategories: {
+      'Study Techniques': [
+        'Explain the Feynman Technique and give me a step-by-step guide to use it.',
+        'Create a spaced repetition schedule for learning 100 new vocabulary words.',
+        'Write a guide to active recall — how to study without passive re-reading.',
+        'How do I use the Cornell Note-Taking system effectively?',
+        'Design a study plan for passing a professional exam in 8 weeks.',
+        'How do I stay motivated when studying a subject I find boring?',
+        'Write a "pre-study ritual" I can do in 10 minutes to enter learning mode.',
+        'Create a mind-mapping guide for summarising a complex textbook chapter.',
+        'How do I study effectively without highlighting everything in the book?',
+        'Write 5 creative ways to memorise difficult concepts and formulas.',
+        'How do I use the Pomodoro Technique specifically for exam preparation?',
+        'Design a group study plan for 4 students preparing for the same exam.',
+        'How do I balance depth vs breadth when studying a new field?',
+        'Create a "concept card" template for any subject I am learning.',
+        'How do I build a second brain for all the knowledge I am accumulating?',
+        'Write a guide to learning from textbooks 3× faster without losing retention.',
+        'How do I turn lecture notes into a structured knowledge base?',
+        'Create a practice exam strategy — how many practice tests and when?',
+        'Write 10 metacognitive questions I should ask myself while studying.',
+        'How do I study effectively when I have ADHD or attention difficulties?'
+      ],
+      'Language Learning': [
+        'Create a 90-day plan to reach conversational level in French as a beginner.',
+        'Write a daily language learning routine I can do in 30 minutes.',
+        'How do I make the most of apps like Duolingo and Anki together?',
+        'Design a vocabulary building system for learning 10 new words daily.',
+        'How do I get over the fear of speaking a new language with native speakers?',
+        'Write a guide to immersion learning — how to do it without moving abroad.',
+        'How do I learn grammar naturally without memorising boring rules?',
+        'Create a "language exchange" script for finding and working with a partner.',
+        'How do I learn a language when I have only 15 minutes per day?',
+        'Write 10 creative exercises to practise writing in a new language.',
+        'How do I stay consistent with language learning for more than 3 months?',
+        'Create a listening comprehension plan for understanding native speaker audio.',
+        'How do I learn the 1000 most common words in any language quickly?',
+        'Write a guide to learning tones in tonal languages like Mandarin or Hindi.',
+        'How do I use AI chatbots to practise conversational language skills?',
+        'Design a language learning tracker to measure real progress monthly.',
+        'How do I overcome an intermediate plateau in language learning?',
+        'Write a cultural understanding guide alongside learning a new language.',
+        'How do I learn a language through watching TV shows and movies?',
+        'Create a language immersion week plan without leaving my city.'
+      ],
+      'Academic Writing': [
+        'Write a guide to structuring a 3000-word essay from blank page to final draft.',
+        'How do I write a strong thesis statement for any academic paper?',
+        'Create a research paper outline template for a literature review.',
+        'Write 10 transition phrases that make academic writing flow better.',
+        'How do I paraphrase sources correctly to avoid plagiarism?',
+        'Create a citation management system for a long academic project.',
+        'Write a guide to writing an abstract that makes readers want to read further.',
+        'How do I argue two sides of an issue effectively in an essay?',
+        'Write an introduction paragraph template that works for any academic topic.',
+        'How do I edit my own writing to improve clarity and reduce wordiness?',
+        'Create a peer-review checklist for evaluating a classmate\'s academic paper.',
+        'Write a guide to writing a methodology section in a research paper.',
+        'How do I turn my lecture notes into a well-structured academic essay?',
+        'Write 5 strategies for writing under exam conditions when time is short.',
+        'How do I develop my own academic voice rather than sounding generic?',
+        'Create a template for writing a scientific lab report from start to finish.',
+        'How do I write a compelling argument when I personally disagree with the topic?',
+        'Write a guide to writing a dissertation proposal in 2000 words.',
+        'How do I improve my academic vocabulary without sounding unnatural?',
+        'Create an essay-revision checklist — what to check before submitting any paper.'
+      ],
+      'Online Learning': [
+        'How do I pick the best online course for a skill I want to learn in 2025?',
+        'Create a system for finishing online courses instead of abandoning them.',
+        'Write a guide to getting the most out of a YouTube educational channel.',
+        'How do I build a personal learning curriculum for any skill from scratch?',
+        'Design a learning schedule that fits around full-time work and family.',
+        'Write 10 questions to ask after watching any educational video to retain it.',
+        'How do I evaluate the credibility of an online instructor before enrolling?',
+        'Create a note-taking system specifically for watching video lectures.',
+        'How do I get value from expensive online courses I bought but never started?',
+        'Write a guide to earning an online certification that employers actually value.',
+        'How do I network with other learners in an online course community?',
+        'Create a "learning streak" system to stay consistent with daily study.',
+        'How do I apply online course learnings immediately to real-world projects?',
+        'Write a guide to learning data science online without a formal degree.',
+        'How do I choose between free resources and paid courses for learning coding?',
+        'Create a self-study plan for passing the AWS Cloud Practitioner exam.',
+        'How do I use AI tools to personalise my own online learning experience?',
+        'Write 5 ways to make online learning more social and less isolating.',
+        'How do I get a job using skills learned only from online courses?',
+        'Create a "learning library" system to organise all online resources I find.'
+      ],
+      'Parenting & Child Education': [
+        'How do I make reading a daily habit for a 7-year-old who resists books?',
+        'Write 10 educational games I can play with my 5-year-old at home.',
+        'How do I help my teenager develop a healthy study routine for school?',
+        'Create a screen-time management plan for a primary school child.',
+        'Write a guide to teaching financial literacy to a 10-year-old.',
+        'How do I identify my child\'s learning style and support it at home?',
+        'Write 20 dinner-table conversation questions that stimulate learning.',
+        'How do I help my child with homework without doing it for them?',
+        'Create a summer learning plan for a child to avoid the "summer slide".',
+        'How do I talk to my child about failure, setbacks, and resilience?',
+        'Write a guide to introducing coding to a curious 9-year-old beginner.',
+        'How do I raise a curious, creative child in a screen-dominated world?',
+        'Write 10 science experiments I can do at home with everyday items.',
+        'How do I help my child prepare for competitive exams like Olympiads?',
+        'Create a reading list for a 10-year-old interested in science and adventure.',
+        'How do I teach my child to manage their emotions and develop EQ?',
+        'Write a bedtime learning routine that is also calming and fun.',
+        'How do I help my child develop critical thinking, not just rote memorisation?',
+        'Create a pocket-money and chores system to teach responsibility at home.',
+        'How do I balance extracurricular activities without burning out my child?'
+      ]
+    }
+  },
+  creativity: {
+    icon: '🎨', title: 'Creativity & Writing', desc: 'Unleash your creative potential with prompts for storytelling, art, and imagination.',
+    subcategories: {
+      'Creative Writing': [
+        'Write the opening paragraph of a mystery novel set in modern-day Mumbai.',
+        'Give me 10 unique story premises that blend genres in unexpected ways.',
+        'Create a character profile for a morally ambiguous villain with real depth.',
+        'Write a 500-word short story about a chance encounter that changes two lives.',
+        'How do I build a fictional world from scratch in a week?',
+        'Give me 20 creative writing prompts for writing every day in November.',
+        'Write a dialogue between two characters who are in love but can\'t say it.',
+        'How do I write endings that feel earned, not convenient?',
+        'Create a story structure template using the "Save the Cat" beat sheet.',
+        'Write a scene where a character confronts their biggest fear — show, don\'t tell.',
+        'How do I write diverse characters authentically and respectfully?',
+        'Give me 5 techniques to avoid the dreaded "sagging middle" in a novel.',
+        'Write a first-person narrative from the perspective of an inanimate object.',
+        'How do I develop a distinct narrative voice for a character?',
+        'Create a subplot template that enriches the main story without distracting.',
+        'Write a flashback scene that reveals character without stopping the plot.',
+        'How do I write realistic dialogue that doesn\'t sound like a script?',
+        'Give me 10 ways to show a character\'s personality without describing them.',
+        'Write the climax scene of a thriller where the protagonist makes a sacrifice.',
+        'How do I self-edit a first draft without losing my creative spark?'
+      ],
+      'Content Creation': [
+        'Write a YouTube script hook that stops the scroll in the first 10 seconds.',
+        'Create a 30-day Instagram content plan for a personal brand in wellness.',
+        'Write a LinkedIn article intro that gets professionals to stop scrolling.',
+        'How do I repurpose one blog post into 10 different pieces of content?',
+        'Create a podcast episode outline for a 40-minute interview show.',
+        'Write 5 newsletter subject lines that get above-average open rates.',
+        'How do I develop a unique brand voice for my social media content?',
+        'Write a Twitter/X thread about productivity that would go viral.',
+        'Create a YouTube video title formula for educational content creators.',
+        'How do I build an engaged email list from zero to 1000 subscribers?',
+        'Write a content calendar template for a solo creator across 3 platforms.',
+        'How do I create content consistently when inspiration doesn\'t show up?',
+        'Write a hook formula for short-form video content on Reels and TikTok.',
+        'How do I monetise a content channel with less than 10,000 followers?',
+        'Create a storytelling template for a personal brand case study post.',
+        'Write 10 call-to-action phrases that feel genuine, not pushy.',
+        'How do I use data and analytics to improve my content performance?',
+        'Create a content series concept for a 12-week educational journey.',
+        'Write a "behind the scenes" post idea list for a week of content.',
+        'How do I create content that educates, entertains, and converts?'
+      ],
+      'Art & Design': [
+        'Give me 20 creative prompts for daily sketching practice for 30 days.',
+        'Write a guide to developing a personal artistic style from scratch.',
+        'How do I create a compelling design portfolio with 5 strong projects?',
+        'Give me 10 colour palette ideas inspired by Indian festivals.',
+        'Write a brief for designing a brand identity for a wellness startup.',
+        'How do I learn graphic design principles in 4 weeks with free tools?',
+        'Give me 5 photography composition techniques every beginner should master.',
+        'Write an AI image prompt for a surreal landscape at golden hour.',
+        'How do I design a logo that works in black-and-white and in colour?',
+        'Create a daily design challenge list for 30 days of skill building.',
+        'Write a typography guide — how to pair fonts that look professional.',
+        'How do I design for accessibility and colour blindness?',
+        'Give me 10 creative side-project ideas for a graphic designer.',
+        'Write a mood board creation guide for a new design project.',
+        'How do I use negative space effectively in layout and poster design?',
+        'Create a social media graphic template guide for a non-designer.',
+        'Write a critique framework to evaluate any piece of visual design.',
+        'How do I transition from hobbyist art to selling commissions online?',
+        'Give me 20 urban sketching prompts for practising in my city.',
+        'Write a guide to digital illustration for someone switching from traditional art.'
+      ],
+      'Music & Performance': [
+        'Write a songwriting prompt based on the feeling of leaving home for the first time.',
+        'How do I overcome stage fright before a live music performance?',
+        'Give me 10 daily vocal warm-up exercises for a singer.',
+        'Write a chord progression and lyric hook for an upbeat pop song.',
+        'How do I practise guitar for 30 minutes a day with maximum progress?',
+        'Create a music production beginner checklist — tools, skills, first steps.',
+        'Write a guide to writing lyrics that connect emotionally with listeners.',
+        'How do I develop a consistent music practice routine as a busy adult?',
+        'Give me 20 creative challenges for improving improvisation skills.',
+        'Write a guide to home recording on a budget under ₹10,000.',
+        'How do I build an audience for my original music on streaming platforms?',
+        'Write 5 ideas for unique live performance elements that audiences remember.',
+        'How do I collaborate with other musicians online effectively?',
+        'Create a music theory study plan for a self-taught musician.',
+        'Write a song structure guide — verse, chorus, bridge for different genres.',
+        'How do I get my music licensed for films, ads, and YouTube videos?',
+        'Give me 10 ear-training exercises to improve musical pitch recognition.',
+        'Write a guide to releasing an indie EP independently in 2025.',
+        'How do I create an electronic music track from scratch with no band?',
+        'Write a weekly practice plan for a beginner learning the piano at age 30.'
+      ],
+      'Photography & Video': [
+        'Write a guide to smartphone photography that produces DSLR-quality shots.',
+        'Give me 20 creative photo challenge ideas for a month-long project.',
+        'How do I tell a compelling story through a photo essay of 10 images?',
+        'Write an editing workflow guide using free tools like Snapseed or Lightroom Mobile.',
+        'How do I shoot and edit portrait photos that feel natural and emotive?',
+        'Create a YouTube channel filming guide for someone with just a phone.',
+        'Write a guide to shooting food photography for Instagram without a studio.',
+        'How do I create a cinematic look in video with a beginner camera?',
+        'Give me 10 creative angles and perspectives to make boring scenes exciting.',
+        'Write a travel photography packing list and shooting strategy.',
+        'How do I light indoor portraits using just window light?',
+        'Create a video editing workflow using free software like DaVinci Resolve.',
+        'Write 5 techniques for capturing candid, authentic street photography.',
+        'How do I create a consistent visual aesthetic across my Instagram feed?',
+        'Write a drone photography beginner guide — rules, settings, and shots.',
+        'How do I capture perfect night photography without expensive equipment?',
+        'Give me 20 black-and-white photography ideas that convey strong emotion.',
+        'Write a guide to creating engaging YouTube vlogs that keep viewers watching.',
+        'How do I grow a photography business with social media and referrals?',
+        'Create a photo book project concept that tells the story of one year of my life.'
+      ]
+    }
+  },
+  finance: {
+    icon: '💰', title: 'Finance & Money', desc: 'Build wealth, budget smarter, and achieve financial freedom with these prompts.',
+    subcategories: {
+      'Budgeting & Saving': [
+        'Create a zero-based budget template for a ₹60,000/month take-home salary.',
+        'Write a guide to the 50/30/20 rule and how to apply it in India.',
+        'How do I save ₹1 lakh in 6 months on a modest income?',
+        'Write a grocery budget strategy for a family of 4 spending under ₹8,000/month.',
+        'How do I build an emergency fund when I live paycheck to paycheck?',
+        'Create a "no-spend challenge" plan for one month with daily guidance.',
+        'Write a guide to automating my savings so I never forget to save.',
+        'How do I cut expenses without feeling deprived or miserable?',
+        'Create a yearly financial review template to track net worth growth.',
+        'Write a comparison: renting vs buying a home in an Indian metro city.',
+        'How do I save money on a variable freelance income each month?',
+        'Write 10 creative ways to increase savings without earning more.',
+        'How do I track every rupee I spend without using a complex app?',
+        'Create a debt repayment plan using the avalanche vs snowball method.',
+        'Write a guide to using UPI and digital tools to manage money better.',
+        'How do I split finances fairly with a partner or spouse?',
+        'Write a "financial detox" plan for someone who has no idea where their money goes.',
+        'How do I save for a ₹10 lakh international trip in 3 years?',
+        'Create a student budget template for a college student in a hostel.',
+        'Write a guide to sinking funds — what they are and how to set them up.'
+      ],
+      'Investing': [
+        'Explain index fund investing in India to a complete beginner in simple terms.',
+        'Write a guide to starting SIP (Systematic Investment Plan) with ₹2000/month.',
+        'How do I build a diversified investment portfolio with ₹5 lakh?',
+        'Write a comparison of PPF, NPS, ELSS, and FD for long-term saving.',
+        'How does compounding work — show me with a concrete 20-year example?',
+        'Write a guide to investing in gold — physical, ETFs, or Sovereign Gold Bonds?',
+        'How do I analyse a mutual fund before investing in it?',
+        'Write a beginner guide to the stock market and how to pick the first stock.',
+        'How do I invest in US stocks from India using Liberalised Remittance Scheme?',
+        'Write a guide to tax-saving investments under Section 80C in India.',
+        'How do I rebalance a portfolio and how often should I do it?',
+        'Write a guide to investing during a market crash without panicking.',
+        'How do I calculate my retirement corpus using the 25× rule?',
+        'Write a beginner guide to REITs (Real Estate Investment Trusts) in India.',
+        'How do I start investing in Zerodha, Groww, or other Indian platforms?',
+        'Write 5 investing mistakes beginners make and how to avoid them.',
+        'How do I invest my Diwali bonus or annual bonus wisely?',
+        'Write a guide to building passive income streams through dividends.',
+        'How do I invest for a child\'s higher education 15 years from now?',
+        'Write an explanation of risk tolerance and how to assess mine honestly.'
+      ],
+      'Debt Management': [
+        'Write a step-by-step debt payoff plan for someone with ₹5 lakh in debt.',
+        'How do I negotiate with a bank or lender when I can\'t make payments?',
+        'Write a guide to the debt avalanche vs debt snowball methods with examples.',
+        'How do I get out of a credit card debt trap in 12 months?',
+        'Write a guide to consolidating multiple loans into one manageable payment.',
+        'How do I improve my CIBIL score from 650 to 750+ in one year?',
+        'Write a plan for paying off a home loan 5 years early with prepayments.',
+        'How do I avoid falling into lifestyle debt traps as income grows?',
+        'Write a guide to personal loans — when they make sense and when they don\'t.',
+        'How do I handle student loan repayment on a starting salary in India?',
+        'Write a negotiation script for calling a debt collection agency.',
+        'How do I distinguish between good debt and bad debt?',
+        'Write a guide to refinancing a high-interest home loan for better rates.',
+        'How do I stop borrowing money from friends and family for emergencies?',
+        'Write a plan to become completely debt-free in 5 years from today.',
+        'How do I handle multiple EMIs that are eating 60% of my salary?',
+        'Write a guide to understanding and checking my credit report in India.',
+        'How do I avoid the minimum-payment credit card trap?',
+        'Write a "debt-free celebration" milestone plan to stay motivated.',
+        'How do I rebuild my financial life after bankruptcy or a major debt crisis?'
+      ],
+      'Side Income & Earning': [
+        'Write 10 realistic side income ideas for a software engineer in India.',
+        'How do I start a tutoring business online in my subject of expertise?',
+        'Write a guide to selling digital products like ebooks or templates online.',
+        'How do I use my existing skills to earn ₹20,000/month extra on weekends?',
+        'Write a beginner guide to affiliate marketing in India with real examples.',
+        'How do I start selling handmade products on Etsy or Amazon Handmade?',
+        'Write a plan for building a YouTube channel that earns passive income.',
+        'How do I monetise a newsletter with fewer than 2000 subscribers?',
+        'Write a guide to earning money through photography — stock, prints, clients.',
+        'How do I start a consulting practice on the side of my full-time job?',
+        'Write 5 ways to earn income from a skill I haven\'t monetised yet.',
+        'How do I start dropshipping in India — is it still viable in 2025?',
+        'Write a guide to renting out assets I own for passive income.',
+        'How do I build a side income as a voice-over artist or narrator?',
+        'Write a guide to gig economy platforms that pay well in India.',
+        'How do I use AI tools to build a scalable digital product business?',
+        'Write a 90-day plan to go from ₹0 to ₹15,000/month in side income.',
+        'How do I test a side hustle idea before investing money into it?',
+        'Write a guide to creating and selling an online course on Udemy or Teachable.',
+        'How do I balance a side hustle with a demanding full-time job sustainably?'
+      ],
+      'Financial Planning': [
+        'Write a comprehensive financial plan for a 28-year-old starting from scratch.',
+        'How do I plan for retirement if I start investing at age 35 in India?',
+        'Write a guide to term life insurance — how much do I need and which policy?',
+        'How do I plan my finances around a planned career break of 1 year?',
+        'Write a tax planning strategy to minimise my income tax for FY 2025–26.',
+        'How do I plan financially for having a child in the next 3 years?',
+        'Write a will and estate planning guide for someone in their 30s in India.',
+        'How do I calculate how much health insurance cover I actually need?',
+        'Write a guide to financial planning for self-employed professionals without EPF.',
+        'How do I plan for a parent\'s retirement if they have no savings?',
+        'Write a "financial independence" roadmap from savings to investing to freedom.',
+        'How do I manage finances after receiving a large inheritance or windfall?',
+        'Write a guide to planning for big life events: marriage, home, children.',
+        'How do I choose between EPF, NPS, and PPF for long-term retirement savings?',
+        'Write a guide to financial planning for a couple with very different money habits.',
+        'How do I plan my finances if I plan to move abroad in 5 years?',
+        'Write a 10-year financial freedom plan for a 30-year-old earning ₹80,000/month.',
+        'How do I factor in inflation when planning for future financial goals?',
+        'Write a guide to Sukanya Samriddhi Yojana for parents of a girl child.',
+        'How do I use a financial planner and what questions should I ask them?'
+      ]
+    }
+  },
+  relationships: {
+    icon: '❤️', title: 'Relationships & Social', desc: 'Strengthen relationships, improve communication, and build meaningful connections.',
+    subcategories: {
+      'Romantic Relationships': [
+        'Write 20 deep conversation questions to strengthen a long-term relationship.',
+        'How do I reignite connection and intimacy in a relationship that feels distant?',
+        'Write a guide to having difficult conversations with a partner without fighting.',
+        'How do I set healthy boundaries in a romantic relationship lovingly?',
+        'Write a couples\' weekend plan that brings closeness without spending much.',
+        'How do I move past a big argument and rebuild trust with my partner?',
+        'Write a guide to maintaining a long-distance relationship across time zones.',
+        'How do I express love to someone whose love language is different from mine?',
+        'Write a guide to navigating different financial habits in a relationship.',
+        'How do I discuss having children with a partner who has different views?',
+        'Write 10 date-night ideas for couples who\'ve been together for 5+ years.',
+        'How do I support a partner who is going through depression or burnout?',
+        'Write a guide to building shared dreams and goals as a couple.',
+        'How do I decide if this relationship is worth continuing when I\'m unsure?',
+        'Write a guide to fair conflict resolution — no winners, no losers.',
+        'How do I maintain my individuality while being deeply committed?',
+        'Write a guide to navigating family interference in a marriage.',
+        'How do I rebuild a relationship after a betrayal of trust?',
+        'Write a "relationship health check" questionnaire for couples.',
+        'How do I approach my partner about seeking couples\' therapy?'
+      ],
+      'Family & Parenting': [
+        'Write a guide to having an honest conversation with ageing parents about money.',
+        'How do I set loving but firm boundaries with my in-laws?',
+        'Write 10 family ritual ideas that bring everyone together each week.',
+        'How do I co-parent effectively with an ex-partner after a difficult separation?',
+        'Write a guide to navigating sibling conflict over family responsibilities.',
+        'How do I raise emotionally intelligent children in a digital world?',
+        'Write a family meeting agenda template for discussing important topics.',
+        'How do I balance giving my parents support while protecting my own family?',
+        'Write a guide to talking to elderly parents about giving up driving.',
+        'How do I handle a toxic family member at gatherings without drama?',
+        'Write 10 ways to make family dinners more meaningful and connected.',
+        'How do I explain divorce to young children in a gentle, honest way?',
+        'Write a guide to blending two families when remarrying.',
+        'How do I deal with parental guilt when work keeps me away from my kids?',
+        'Write a family communication charter — how we talk and listen to each other.',
+        'How do I support a child through a difficult transition (new school, moving)?',
+        'Write a guide to navigating cultural expectations vs personal choices with family.',
+        'How do I honour my parents\' sacrifices while still living life on my own terms?',
+        'Write a legacy letter to my children about values I want to pass on.',
+        'How do I build a closer relationship with a parent I was never close to?'
+      ],
+      'Friendships': [
+        'Write 10 ways to make and keep meaningful friendships as a busy adult.',
+        'How do I reach out to an old friend I\'ve lost touch with after years?',
+        'Write a guide to navigating friendship jealousy when a friend outpaces you.',
+        'How do I end a draining friendship without unnecessary drama?',
+        'Write a "friendship audit" — how to evaluate and invest in the right people.',
+        'How do I make real friends when I move to a new city as an adult?',
+        'Write a guide to maintaining long-distance friendships across years.',
+        'How do I support a friend who is going through serious depression?',
+        'Write 10 creative ways to strengthen an existing friendship intentionally.',
+        'How do I deal with a friend who takes more than they give?',
+        'Write a guide to setting gentle limits with a friend who overshares.',
+        'How do I build friendships as an introvert who struggles in social situations?',
+        'Write a guide to navigating political or value differences with close friends.',
+        'How do I apologise to a friend I hurt and actually make it right?',
+        'Write 5 ways to be a better friend when I\'m the busiest person in the group.',
+        'How do I handle a friendship that has become one-sided over time?',
+        'Write a guide to hosting friends when you\'re an anxious host.',
+        'How do I make friends at work without blurring professional lines?',
+        'Write a guide to having hard conversations with friends about boundaries.',
+        'How do I be a genuinely supportive friend during someone\'s grief?'
+      ],
+      'Communication Skills': [
+        'Write a guide to active listening — what it really means and how to practise it.',
+        'How do I have difficult conversations without becoming defensive?',
+        'Write 10 phrases that de-escalate an argument immediately.',
+        'How do I communicate clearly when I\'m emotionally overwhelmed?',
+        'Write a guide to non-violent communication (NVC) with practical examples.',
+        'How do I express my needs without seeming needy or demanding?',
+        'Write a guide to reading body language in conversations.',
+        'How do I become more assertive without coming across as aggressive?',
+        'Write 5 ways to give feedback that actually lands and creates change.',
+        'How do I communicate across generational differences effectively?',
+        'Write a guide to small talk — how to start and navigate it comfortably.',
+        'How do I speak up in group settings when I tend to go quiet?',
+        'Write a guide to storytelling in everyday conversations — be more engaging.',
+        'How do I handle someone who always interrupts me in conversation?',
+        'Write a guide to email communication that is warm yet professional.',
+        'How do I communicate empathy without saying empty platitudes?',
+        'Write 10 questions that open up genuine conversation with anyone.',
+        'How do I have a calm conversation with someone who is visibly upset?',
+        'Write a guide to cross-cultural communication when working internationally.',
+        'How do I repair a conversation that went badly and restore the relationship?'
+      ],
+      'Social Skills & Networking': [
+        'Write a guide to networking for introverts who find it exhausting.',
+        'How do I work a room at a professional event without feeling fake?',
+        'Write a guide to building a personal brand through genuine relationships.',
+        'How do I follow up after a networking event without being awkward?',
+        'Write 10 conversation starters that go beyond "What do you do?"',
+        'How do I build a strong professional network using only LinkedIn?',
+        'Write a guide to asking for introductions from people you know.',
+        'How do I overcome social anxiety in professional settings?',
+        'Write a guide to remembering names and details about people you meet.',
+        'How do I be more interesting and memorable in social situations?',
+        'Write a guide to hosting a dinner or gathering that builds real community.',
+        'How do I navigate networking when I feel I have nothing valuable to offer?',
+        'Write a guide to online community building and finding your people digitally.',
+        'How do I reconnect with an old professional contact I haven\'t talked to in years?',
+        'Write a guide to becoming a connector — the person who brings people together.',
+        'How do I build relationships with people who are more senior or successful than me?',
+        'Write a guide to networking at conferences — before, during, and after.',
+        'How do I exit a conversation gracefully at a social event without being rude?',
+        'Write a guide to building authentic relationships on social media.',
+        'How do I create genuine connection in a world that values surface-level networking?'
+      ]
+    }
+  },
+  technology: {
+    icon: '💻', title: 'Technology & Coding', desc: 'Learn to code, build apps, and navigate the digital world with AI-powered prompts.',
+    subcategories: {
+      'Programming Basics': [
+        'Explain what Python is and why it\'s the best first language for beginners.',
+        'Write a beginner Python script that reads a CSV and prints a summary.',
+        'How do I understand recursion — explain it with a real-world analogy.',
+        'Write a guide to version control using Git and GitHub for beginners.',
+        'What are the core data structures every programmer should master?',
+        'How do I debug code effectively when nothing makes sense?',
+        'Write a 12-week Python learning roadmap for a complete beginner.',
+        'Explain object-oriented programming with a real-world example.',
+        'How do I write clean code that other developers can understand?',
+        'Write a beginner guide to APIs — what they are and how to use them.',
+        'How do I choose between Python, JavaScript, and Go for a web project?',
+        'Write a guide to understanding time complexity and Big O notation simply.',
+        'How do I read and understand someone else\'s code effectively?',
+        'Write a guide to setting up a professional development environment.',
+        'How do I think algorithmically to solve a new coding problem?',
+        'Write a guide to unit testing — why it matters and how to start.',
+        'How do I transition from front-end to full-stack development?',
+        'Write a beginner\'s guide to databases — SQL vs NoSQL with examples.',
+        'How do I build my first real project and not just tutorial projects?',
+        'Write a guide to contributing to open-source projects as a beginner.'
+      ],
+      'Web Development': [
+        'Write a guide to building a personal portfolio website from scratch.',
+        'How do I learn HTML, CSS, and JavaScript in the right sequence?',
+        'Write a React.js beginner guide with a small project to practise.',
+        'How do I make a website fully responsive for mobile devices?',
+        'Write a guide to deploying a web app to Vercel or Netlify for free.',
+        'How do I optimise a website for speed and Google PageSpeed score?',
+        'Write a guide to building a simple REST API with Node.js and Express.',
+        'How do I integrate a payment gateway (Razorpay) into a web app?',
+        'Write a guide to web accessibility — building sites for everyone.',
+        'How do I add user authentication to a web app securely?',
+        'Write a guide to building a full-stack app with Next.js and MongoDB.',
+        'How do I choose a CSS framework — Tailwind, Bootstrap, or custom?',
+        'Write a guide to web scraping with Python and BeautifulSoup.',
+        'How do I use browser DevTools to debug a broken website?',
+        'Write a guide to SEO-friendly web development from the first line of code.',
+        'How do I build a landing page that converts visitors to email subscribers?',
+        'Write a guide to building a multi-language (i18n) web application.',
+        'How do I secure a web app against the OWASP Top 10 vulnerabilities?',
+        'Write a guide to building an e-commerce site with a headless CMS.',
+        'How do I use AI APIs (OpenAI, Anthropic) to add AI features to a website?'
+      ],
+      'Data Science & AI': [
+        'Explain machine learning to a beginner using a real everyday example.',
+        'Write a Python script to visualise data from a CSV using matplotlib.',
+        'How do I start a career in data science with no background in statistics?',
+        'Write a guide to cleaning and pre-processing messy data in pandas.',
+        'How do I build my first machine learning model using scikit-learn?',
+        'Write a beginner guide to neural networks and deep learning.',
+        'How do I use Jupyter notebooks for data analysis effectively?',
+        'Write a guide to natural language processing (NLP) with Python.',
+        'How do I deploy a machine learning model as a web API?',
+        'Write a guide to using the OpenAI API to build a custom chatbot.',
+        'How do I build a recommendation system from scratch with Python?',
+        'Write a guide to A/B testing and statistical significance for analysts.',
+        'How do I scrape and analyse social media data ethically?',
+        'Write a guide to computer vision projects for beginners using OpenCV.',
+        'How do I build and evaluate a classification model with scikit-learn?',
+        'Write a guide to time-series forecasting using ARIMA and Prophet.',
+        'How do I use SQL alongside Python for end-to-end data analysis?',
+        'Write a guide to building a RAG (Retrieval-Augmented Generation) chatbot.',
+        'How do I transition from data analyst to ML engineer in 12 months?',
+        'Write a portfolio project roadmap for landing a data science job.'
+      ],
+      'Cybersecurity & Privacy': [
+        'Write a personal cybersecurity checklist for an everyday internet user.',
+        'How do I create and manage strong unique passwords for every account?',
+        'Write a guide to setting up 2-factor authentication across all key accounts.',
+        'How do I recognise a phishing email and avoid being scammed?',
+        'Write a guide to using a VPN — when you need one and when you don\'t.',
+        'How do I protect my personal data when using public Wi-Fi?',
+        'Write a guide to securing a home Wi-Fi network against intruders.',
+        'How do I protect myself from identity theft online?',
+        'Write a guide to safe social media privacy settings in 2025.',
+        'How do I respond if I think my account has been hacked?',
+        'Write a guide to encrypted messaging apps and when to use them.',
+        'How do I safely browse the internet without being tracked by advertisers?',
+        'Write a guide to digital privacy for a small business owner.',
+        'How do I protect children\'s privacy and safety online?',
+        'Write a guide to secure cloud storage — what to store and where.',
+        'How do I set up a personal firewall and what it actually does.',
+        'Write a guide to backing up data so I never lose anything important.',
+        'How do I protect my financial accounts from online fraud in India?',
+        'Write a guide to safe practices when shopping online.',
+        'How do I audit and reduce my digital footprint this weekend?'
+      ],
+      'AI Tools & Productivity Tech': [
+        'Write a guide to using ChatGPT or Claude for daily work productivity.',
+        'How do I use AI to summarise long documents and research papers?',
+        'Write a guide to prompt engineering — how to get better AI responses.',
+        'How do I use Notion AI to manage projects and notes intelligently?',
+        'Write a guide to using AI for email management and drafting.',
+        'How do I use AI tools to accelerate my learning of a new skill?',
+        'Write a guide to using AI for market research as a small business owner.',
+        'How do I use AI responsibly and fact-check its outputs?',
+        'Write a guide to using voice AI assistants for daily task management.',
+        'How do I use AI art tools (Midjourney, DALL·E) for my creative projects?',
+        'Write a guide to AI-powered coding assistants like GitHub Copilot.',
+        'How do I use AI to draft and edit professional documents faster?',
+        'Write a guide to building an AI-powered personal knowledge base.',
+        'How do I use AI to create presentations from scratch in minutes?',
+        'Write a guide to using AI for social media content creation ethically.',
+        'How do I use AI to translate and localise content for global markets?',
+        'Write a guide to using AI tools for financial analysis and budgeting.',
+        'How do I build an AI-powered customer service bot for my small business?',
+        'Write a guide to staying updated with AI tools without getting overwhelmed.',
+        'How do I build personal AI workflows that save me 2+ hours a day?'
+      ]
+    }
+  },
+  travel: {
+    icon: '✈️', title: 'Travel & Lifestyle', desc: 'Explore the world with confidence using these travel, food, and lifestyle prompts.',
+    subcategories: {
+      'Trip Planning': [
+        'Create a 7-day itinerary for a solo backpacker in Southeast Asia on ₹50,000.',
+        'Write a packing list for a 10-day trip to a cold mountain destination.',
+        'How do I plan a budget international trip from India step by step?',
+        'Write a guide to finding cheap flights and the best booking windows.',
+        'How do I plan a trip that balances sightseeing with genuine rest?',
+        'Create an itinerary for a 4-day family trip to Rajasthan with kids.',
+        'Write a guide to solo travel safety for a woman travelling alone in India.',
+        'How do I travel with a strict vegetarian diet in non-vegetarian countries?',
+        'Write a guide to travel insurance — what to look for and what to avoid.',
+        'How do I plan a honeymoon trip to Europe under ₹3 lakh for two?',
+        'Create a road trip plan from Delhi to Manali — route, stops, and budget.',
+        'Write a guide to slow travel — staying in one place for weeks, not days.',
+        'How do I plan a trip with friends who have completely different budgets?',
+        'Write a travel day checklist for the day of an international flight.',
+        'How do I plan travel during peak season and still save money?',
+        'Create a weekender trip plan from Mumbai for a 3-day holiday.',
+        'Write a guide to using public transport abroad as a tourist.',
+        'How do I research and find off-the-beaten-path destinations?',
+        'Write a guide to managing money while travelling internationally.',
+        'How do I create a travel scrapbook or journal to preserve memories?'
+      ],
+      'Food & Cooking': [
+        'Write a 7-day Indian home-cooking meal plan that is healthy and varied.',
+        'How do I learn to cook from scratch with no experience in 30 days?',
+        'Write a beginner guide to Indian spices — what they are and how to use them.',
+        'How do I meal prep efficiently so I eat healthy all week with minimal effort?',
+        'Write a recipe for a quick weeknight dinner for 4 that takes 30 minutes.',
+        'How do I cook impressive meals when I have guests with minimal stress?',
+        'Write a guide to knife skills every home cook must develop first.',
+        'How do I reduce food waste and cook sustainably at home?',
+        'Write a guide to fermentation at home — curd, idli batter, and more.',
+        'How do I substitute common ingredients I\'ve run out of while cooking?',
+        'Write a complete guide to cooking rice perfectly in different methods.',
+        'How do I meal plan for a week when I don\'t know what I want to eat?',
+        'Write a guide to cooking for one person without wasting ingredients.',
+        'How do I cook Indian street food at home — chaat, pav bhaji, and more.',
+        'Write a beginner guide to baking bread at home from scratch.',
+        'How do I plan a dinner party menu for 8 people and execute it calmly?',
+        'Write a guide to cooking healthy food under ₹100 per day per person.',
+        'How do I learn to cook dishes from a new cuisine — Thai, Mexican, Italian?',
+        'Write a guide to kitchen organisation that makes cooking faster and easier.',
+        'How do I develop my palate and start experimenting with flavour combinations?'
+      ],
+      'Home & Living': [
+        'Write a guide to decluttering and organising a small apartment room by room.',
+        'How do I design a minimalist home that is functional and calming?',
+        'Write a guide to setting up a productive home office on a small budget.',
+        'How do I create a cleaning schedule that keeps my home always tidy?',
+        'Write a guide to indoor plants — which ones and how to care for them.',
+        'How do I decorate a rental home without losing the security deposit?',
+        'Write a guide to sustainable living at home — reducing waste daily.',
+        'How do I create a cosy reading nook in a small space?',
+        'Write a guide to smart home devices worth investing in for an Indian home.',
+        'How do I organise a small kitchen for maximum efficiency?',
+        'Write a guide to maintaining appliances to extend their life by years.',
+        'How do I choose furniture for a small flat that is functional and stylish?',
+        'Write a guide to natural cleaning products I can make at home.',
+        'How do I soundproof a room affordably in an apartment building?',
+        'Write a guide to container gardening on a balcony or terrace.',
+        'How do I create a calm bedroom environment for better sleep?',
+        'Write a guide to setting up a shared living space with roommates harmoniously.',
+        'How do I manage household expenses transparently with a spouse?',
+        'Write a guide to home security basics without spending a lot of money.',
+        'How do I create a seasonal home organisation and cleaning routine?'
+      ],
+      'Fashion & Personal Style': [
+        'Write a guide to building a capsule wardrobe on a ₹15,000 budget.',
+        'How do I develop a personal style that feels genuinely like me?',
+        'Write a guide to sustainable fashion — how to buy less and dress better.',
+        'How do I dress professionally on a budget for corporate interviews?',
+        'Write a seasonal wardrobe transition guide for changing Indian seasons.',
+        'How do I know what clothing cuts and silhouettes flatter my body type?',
+        'Write a guide to caring for clothes so they last 5× longer.',
+        'How do I create stylish outfits from a small, intentional wardrobe?',
+        'Write a guide to thrift shopping and vintage fashion for beginners.',
+        'How do I dress well for different occasions from a single wardrobe?',
+        'Write a guide to understanding fabric quality when shopping for clothes.',
+        'How do I develop a signature look that people remember me for?',
+        'Write a guide to dressing well at every size without waiting to lose weight.',
+        'How do I organise a wardrobe so I can see and use everything I own?',
+        'Write a guide to accessorising outfits that elevates simple clothes.',
+        'How do I combine Indian and Western fashion for everyday wear?',
+        'Write a guide to sustainable shoe care and extending their life.',
+        'How do I create a personal style without following fast fashion trends?',
+        'Write a guide to packing light for a 10-day trip with one carry-on.',
+        'How do I declutter my wardrobe and decide what to keep vs donate?'
+      ],
+      'Hobbies & Leisure': [
+        'Write a guide to starting a new hobby as a busy adult with limited time.',
+        'How do I deepen a hobby from beginner to serious practitioner in a year?',
+        'Write 10 creative hobby ideas that can eventually become a side income.',
+        'How do I find a local community around my hobby in a new city?',
+        'Write a guide to reading more books — 24 books per year as a busy person.',
+        'How do I get into hiking and trekking as a complete outdoor beginner?',
+        'Write a guide to starting a journaling practice that actually sticks.',
+        'How do I use my leisure time to genuinely recharge rather than numb out?',
+        'Write a guide to starting board gaming or tabletop RPGs as a social hobby.',
+        'How do I get into birdwatching or nature photography in India?',
+        'Write a guide to home brewing — making kombucha, coffee, or tea at home.',
+        'How do I restart a childhood hobby I abandoned as an adult?',
+        'Write a guide to chess improvement from beginner to intermediate level.',
+        'How do I develop a meditation practice that isn\'t boring or frustrating?',
+        'Write a guide to learning calligraphy or brush lettering from scratch.',
+        'How do I get into gardening with no outdoor space — balcony and terrace tips.',
+        'Write a guide to amateur astronomy — starting with what you can see by eye.',
+        'How do I plan a weekly leisure schedule that feels luxurious, not guilty?',
+        'Write a guide to journaling for creativity — prompts and methods.',
+        'How do I make time for hobbies when my life feels completely full?'
+      ]
+    }
+  },
+  mindset: {
+    icon: '🧠', title: 'Mindset & Growth', desc: 'Transform your thinking, build resilience, and live a more intentional life.',
+    subcategories: {
+      'Personal Development': [
+        'Write a guide to building self-discipline when you have zero willpower.',
+        'How do I develop a growth mindset in a fixed-mindset environment?',
+        'Write 30 daily journaling prompts for personal insight and self-awareness.',
+        'How do I identify and overcome my limiting beliefs about money and success?',
+        'Write a guide to building confidence through action rather than waiting.',
+        'How do I stop procrastinating on things that matter most to me?',
+        'Write a 90-day self-improvement plan for someone starting from rock bottom.',
+        'How do I develop emotional intelligence in my daily interactions?',
+        'Write a guide to stoic philosophy and applying it to modern life.',
+        'How do I let go of perfectionism and still produce great work?',
+        'Write a guide to identity-based habit change — becoming the person first.',
+        'How do I become more decisive in my personal and professional choices?',
+        'Write a guide to developing resilience through small deliberate hardships.',
+        'How do I become more creative and generate better ideas consistently?',
+        'Write a guide to developing patience in a world designed for instant results.',
+        'How do I stop comparing myself to others on social media?',
+        'Write 10 unconventional self-improvement habits that actually work.',
+        'How do I develop a more optimistic outlook without being delusional?',
+        'Write a guide to solitude — how to be alone without being lonely.',
+        'How do I invest in my future self in 5 practical ways starting today?'
+      ],
+      'Habits & Behaviour Change': [
+        'Write a guide to building a new habit using James Clear\'s habit loop.',
+        'How do I break a bad habit that I\'ve had for more than 5 years?',
+        'Write a guide to habit stacking — adding new habits onto existing ones.',
+        'How do I build habits that last beyond the initial motivation wave?',
+        'Write a 66-day habit challenge plan for building one keystone habit.',
+        'How do I design my environment to make good habits easier?',
+        'Write a guide to tracking habits without becoming obsessive about streaks.',
+        'How do I build a morning routine that isn\'t a 5-step ordeal?',
+        'Write a guide to building an evening routine that prepares me for tomorrow.',
+        'How do I recover from a habit relapse without giving up entirely?',
+        'Write a guide to habit auditing — examining my current daily habits honestly.',
+        'How do I replace doom-scrolling with something more nourishing?',
+        'Write a guide to building a reading habit when I never read books.',
+        'How do I build a journaling habit that I actually keep for a year?',
+        'Write a guide to building exercise as a non-negotiable daily practice.',
+        'How do I use "implementation intentions" to lock habits into my schedule?',
+        'Write a guide to the "two-minute rule" for getting started on anything.',
+        'How do I build habits around things I genuinely hate doing?',
+        'Write a guide to making my bad habits harder and my good habits easier.',
+        'How do I celebrate small wins to reinforce habit-building momentum?'
+      ],
+      'Purpose & Meaning': [
+        'Write a guide to finding your "why" — your deeper purpose in work and life.',
+        'How do I discover what I truly value when I\'ve spent years living for others?',
+        'Write 20 questions that help me clarify what I want my life to look like.',
+        'How do I create a personal mission statement I actually believe in?',
+        'Write a guide to designing a life around meaning rather than just success.',
+        'How do I reconnect with purpose after a long period of feeling lost?',
+        'Write a guide to Ikigai — finding the intersection of passion, skill, and need.',
+        'How do I live more intentionally in a world full of distractions and demands?',
+        'Write a guide to legacy thinking — what do I want to leave behind?',
+        'How do I make peace with the gap between where I am and where I want to be?',
+        'Write a guide to values clarification — identifying your real values, not aspirational ones.',
+        'How do I build a life that my future self will be proud of?',
+        'Write a guide to simplifying life to focus only on what truly matters.',
+        'How do I deal with the existential discomfort of not having a clear purpose?',
+        'Write 10 daily practices to live more intentionally from tomorrow onwards.',
+        'How do I find meaning in ordinary, everyday moments rather than big achievements?',
+        'Write a guide to the "regret minimisation framework" for life decisions.',
+        'How do I balance ambition and contentment without one destroying the other?',
+        'Write a "life design" exercise — create your ideal ordinary day in detail.',
+        'How do I pursue multiple passions without spreading myself too thin?'
+      ],
+      'Stress & Resilience': [
+        'Write a guide to building stress resilience before crisis hits.',
+        'How do I reframe failure as a learning experience rather than a verdict?',
+        'Write a daily stress-relief routine I can do in 15 minutes at home.',
+        'How do I stay calm and grounded during extended periods of uncertainty?',
+        'Write a guide to post-traumatic growth — how adversity can make us stronger.',
+        'How do I manage multiple life stressors at once without breaking?',
+        'Write a guide to "antifragility" — growing stronger through chaos.',
+        'How do I develop a realistic positive attitude without toxic positivity?',
+        'Write a guide to practising acceptance when things are outside my control.',
+        'How do I handle rejection in my career without taking it personally?',
+        'Write a guide to building a "mental resilience toolkit" for hard days.',
+        'How do I maintain hope during extended difficult periods of life?',
+        'Write a guide to the Japanese concept of "wabi-sabi" and living imperfectly.',
+        'How do I deal with chronic uncertainty about my career and life path?',
+        'Write a guide to voluntary discomfort — building resilience intentionally.',
+        'How do I process grief or a major loss without shutting down emotionally?',
+        'Write a guide to "learned optimism" — training my brain to see possibility.',
+        'How do I stop catastrophising and manage worst-case scenario thinking?',
+        'Write a guide to radical acceptance — peace with what cannot be changed.',
+        'How do I bounce back faster after small daily setbacks and frustrations?'
+      ],
+      'Philosophy & Wisdom': [
+        'Summarise the key lessons of stoicism for someone new to philosophy.',
+        'How do I apply Buddhist concepts of impermanence to reduce daily suffering?',
+        'Write a guide to Viktor Frankl\'s "Man\'s Search for Meaning" and its lessons.',
+        'How does existentialism help me take responsibility for my life\'s direction?',
+        'Write a guide to practical philosophy — ancient wisdom for modern problems.',
+        'How can the Bhagavad Gita guide someone facing a difficult life decision?',
+        'Write a guide to Socratic questioning — how to think more deeply about anything.',
+        'How does Marcus Aurelius\' Meditations apply to a modern professional\'s life?',
+        'Write a beginner\'s guide to ethics — how to make better moral decisions daily.',
+        'How do I develop a personal philosophy of life that guides my choices?',
+        'Write a guide to the concept of "memento mori" and why it is life-affirming.',
+        'How can I apply the philosophy of minimalism beyond just decluttering my home?',
+        'Write a guide to reading philosophy without getting lost in academic jargon.',
+        'How does the Tao Te Ching teach the art of wu wei — effortless action?',
+        'Write a guide to developing epistemic humility — knowing the limits of your knowledge.',
+        'How does the philosophy of absurdism help in facing a meaningless universe?',
+        'Write a guide to Aristotelian virtue ethics for building character daily.',
+        'How do I use philosophy to navigate a career crisis or major life change?',
+        'Write a guide to developing wisdom rather than just accumulating knowledge.',
+        'How do I create a personal reading list in philosophy that builds understanding over time?'
+      ]
+    }
+  }
+};
+
+// ─────────────────────────────────────────────────
+//  RENDER ENGINE
+// ─────────────────────────────────────────────────
+let globalCounter = 0;
+let allPromptCards = [];
+
+function buildAll() {
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+  globalCounter = 0;
+  allPromptCards = [];
+
+  Object.entries(data).forEach(([key, cat]) => {
+    const sec = document.createElement('div');
+    sec.className = 'section';
+    sec.id = `sec-${key}`;
+    sec.dataset.category = key;
+
+    let html = `<div class="section-header">
+      <div class="section-icon">${cat.icon}</div>
+      <div>
+        <div class="section-title">${cat.title}</div>
+        <div class="section-desc">${cat.desc}</div>
+      </div>
+    </div>`;
+
+    Object.entries(cat.subcategories).forEach(([subName, prompts]) => {
+      html += `<div class="subcategory">
+        <div class="sub-header">${subName}</div>
+        <div class="prompt-grid">`;
+      prompts.forEach((text, i) => {
+        globalCounter++;
+        const cardId = `card-${globalCounter}`;
+        html += `<div class="prompt-card" id="${cardId}" data-text="${text.replace(/"/g,'&quot;')}" data-cat="${key}" data-sub="${subName}">
+          <div class="prompt-num">#${globalCounter} · ${subName}</div>
+          <div class="prompt-text">${text}</div>
+          <button class="copy-btn" onclick="copyPrompt(event,'${cardId}')">Copy</button>
+        </div>`;
+      });
+      html += `</div></div>`;
+    });
+
+    sec.innerHTML = html;
+    main.appendChild(sec);
+  });
+
+  allPromptCards = Array.from(document.querySelectorAll('.prompt-card'));
+  showSection('all', document.querySelector('.cat-tab'));
+}
+
+// ─────────────────────────────────────────────────
+//  CATEGORY FILTER
+// ─────────────────────────────────────────────────
+function showSection(cat, el) {
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('searchInput').value = '';
+
+  if (cat === 'all') {
+    document.querySelectorAll('.section').forEach(s => s.classList.add('active'));
+    allPromptCards.forEach(c => c.style.display = '');
+  } else {
+    const sec = document.getElementById(`sec-${cat}`);
+    if (sec) sec.classList.add('active');
+  }
+}
+
+// ─────────────────────────────────────────────────
+//  SEARCH
+// ─────────────────────────────────────────────────
+function filterPrompts() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  if (!q) {
+    document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+    document.querySelector('.cat-tab').classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.add('active'));
+    allPromptCards.forEach(c => c.style.display = '');
+    return;
+  }
+  document.querySelectorAll('.section').forEach(s => s.classList.add('active'));
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  allPromptCards.forEach(card => {
+    const text = card.dataset.text.toLowerCase() + card.dataset.sub.toLowerCase() + card.dataset.cat.toLowerCase();
+    card.style.display = text.includes(q) ? '' : 'none';
+  });
+}
+
+// ─────────────────────────────────────────────────
+//  COPY
+// ─────────────────────────────────────────────────
+function copyPrompt(e, cardId) {
+  e.stopPropagation();
+  const card = document.getElementById(cardId);
+  const text = card.dataset.text;
+  navigator.clipboard.writeText(text).then(() => showToast());
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ─────────────────────────────────────────────────
+//  MODAL
+// ─────────────────────────────────────────────────
+function openModal() { document.getElementById('loginModal').classList.add('active'); }
+function closeModal() { document.getElementById('loginModal').classList.remove('active'); }
+function switchTab(tab, el) {
+  document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('login-form').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('signup-form').style.display = tab === 'signup' ? '' : 'none';
+}
+function handleLogin() {
+  closeModal();
+  showToast();
+  document.getElementById('toast').textContent = '✓ Welcome! You\'re signed in.';
+  setTimeout(() => { document.getElementById('toast').textContent = '✓ Copied to clipboard!'; }, 2300);
+}
+window.addEventListener('click', e => {
+  if (e.target === document.getElementById('loginModal')) closeModal();
+});
+
+// ─────────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────────
+buildAll();
+</script>
+</body>
+</html>
